@@ -152,7 +152,7 @@ nothing.
 ## Install
 
 ```sh
-dsh plugin --profile <profile> add github:argszero/dsh-surrogate-sanitizer-guard#v0.3.0
+dsh plugin --profile <profile> add github:argszero/dsh-surrogate-sanitizer-guard#v0.3.1
 ```
 
 Pin the tag. The default branch is a moving target, and a profile that installs
@@ -178,6 +178,27 @@ The plugin requires the `llm` service; without it, the plugin stays pending
 rather than loading inert. The extension registry is **not** required — it is
 attached when present, so a profile that never mounts it still gets the
 `llm/stream` half.
+
+### Which harness lines it is admitted on
+
+The `@deepseek-ai/dsh-llm` peer range is an explicit union, one segment per
+line, and it is written that way rather than as a caret span because the two
+package managers read a prerelease range differently: npm excludes a prerelease
+unless the range names a comparator with the same `major.minor.patch`, while
+pnpm reads the same range with `includePrerelease` (and `dsh plugin add` execa's
+pnpm — `packages/boot/plugin-manager/src/operations.ts`). A single caret span
+therefore produces two different admitted sets: `^0.2.1-rc.2` admits
+`0.2.2-rc.5` under pnpm and refuses it under npm, which is exactly the version
+the 0.2.2 report runs.
+
+```
+>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-alpha.4 <0.3.0
+```
+
+Both readings now admit the floor of every line and refuse the prereleases just
+outside each segment, and `test/range.spec.mjs` measures that agreement with
+`semver`, so the next simplification back to a caret span fails in the suite
+rather than in a profile.
 
 ### Loading in a profile (0.2.1)
 
@@ -226,7 +247,7 @@ different facts, and only one of them is about the request.
 
 ```sh
 npm install
-node --test --test-timeout=30000 test/*.spec.mjs   # 70 tests
+node --test --test-timeout=30000 test/*.spec.mjs   # 75 tests
 node scripts/mount-smoke.mjs                       # mount on cordis 4.0.5, teardown observable
 node scripts/inject-defects.mjs                    # 43 mutants, control first, 42 caught + 1 named equivalent
 ```
