@@ -152,7 +152,7 @@ nothing.
 ## Install
 
 ```sh
-dsh plugin --profile <profile> add github:argszero/dsh-surrogate-sanitizer-guard#v0.3.1
+dsh plugin --profile <profile> add github:argszero/dsh-surrogate-sanitizer-guard#v0.4.0
 ```
 
 Pin the tag. The default branch is a moving target, and a profile that installs
@@ -192,13 +192,16 @@ therefore produces two different admitted sets: `^0.2.1-rc.2` admits
 the 0.2.2 report runs.
 
 ```
->=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-alpha.4 <0.3.0
+>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-alpha.4 <0.3.0 || >=0.4.0-alpha.1 <0.4.1-0
 ```
 
 Both readings now admit the floor of every line and refuse the prereleases just
 outside each segment, and `test/range.spec.mjs` measures that agreement with
 `semver`, so the next simplification back to a caret span fails in the suite
-rather than in a profile.
+rather than in a profile. The fourth segment is the 0.4.0 line, whose floor is
+the version the 0.4.0-alpha.1 report runs; its ceiling sits before 0.4.1's
+prereleases, so a 0.4.1 prerelease is refused by both readings rather than
+admitted by pnpm alone.
 
 ### Loading in a profile (0.2.1)
 

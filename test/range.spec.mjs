@@ -44,6 +44,9 @@ const ADMITTED = Object.freeze([
   '0.2.2-rc.5',
   '0.2.2',
   '0.2.3-alpha.4',
+  '0.4.0-alpha.1',
+  '0.4.0-rc.1',
+  '0.4.0',
 ])
 
 /**
@@ -58,6 +61,10 @@ const REJECTED = Object.freeze([
   '0.2.2-rc.4',
   '0.2.3-alpha.3',
   '0.3.0',
+  '0.4.0-alpha.0',
+  '0.4.1-alpha.1',
+  '0.4.1',
+  '0.5.0',
   '0.1.9',
 ])
 
